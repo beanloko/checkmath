@@ -1,12 +1,13 @@
+import {getStudent, readStudentData, writeStudentData} from './student-store.js';
 import {examView,examAction,examInput,examChange,resetExamScreen,clearExamProgress} from './exam-ui.js';
 import {chapters,generateQuestion,generatePracticeSet,chapterCounts,templateCount} from './curriculum.js';
 import {grade} from './engine.js';
 const $=(s)=>document.querySelector(s);
 const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=(k,v)=>{try{localStorage.setItem('mathmate-v1-'+k,JSON.stringify(v));}catch{}};
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mathmate-v1-'+k))??d;}catch{return d;}};
+const save=(k,v)=>writeStudentData(k,v);
+const load=(k,d)=>readStudentData(k,d);
 let log=load('progress',[]),read=load('read',[]),seen=new Set(load('seen',[]));
-let formLevel=Number(load('formLevel',1));if(![1,2,3,4,5].includes(formLevel))formLevel=1;
+let formLevel=Number(getStudent()?.form||1);if(![1,2,3,4,5].includes(formLevel))formLevel=1;
 let page='home',chapterId=chapters.find(c=>c.form===formLevel).id,tab='notes',lessonCode=null,question=null,reveal=1,showHint=false,result=null,work='',answer='',photo=null,photoStatus='',ocrBusy=false,consent=false,quizNumber=1;
 const endpoint=window.MATHMATE_CONFIG?.ocrEndpoint||'';
 let lessonQuestion=null,quizQuestions=[],quizResults=[],sessionFinished=false;
@@ -80,16 +81,18 @@ function progressPage(){
  return '<div class="page-heading"><div><div class="eyebrow">Rekod pembelajaran</div><h1>Kemajuan saya</h1><p>Lihat ketepatan jawapan dan nota yang telah dibaca, tersimpan pada peranti ini.</p></div></div>'+statCards()+'<section class="card"><h2>Mengikut tajuk</h2><div class="progress-grid">'+formChapters().map(c=>{let p=progress(c.id);return '<div class="progress-row"><div class="chapter-icon" style="background:'+c.light+';color:'+c.color+'">'+c.icon+'</div><div class="chapter-body"><h3>'+esc(c.short)+'</h3><small class="muted">'+(p.attempts?p.correct+' / '+p.attempts+' betul':'Belum dicuba')+' · '+(read.includes(c.id)?'Nota dibaca':'Nota belum ditanda')+'</small><div class="bar-track"><div class="bar-fill" style="background:'+c.color+';width:'+p.pct+'%"></div></div></div></div>';}).join('')+'</div></section><section class="card"><h2>Latihan terkini</h2>'+(visibleLog().length?'<ul class="recent">'+[...visibleLog()].reverse().slice(0,12).map(x=>'<li><div><b>'+esc(x.topic)+'</b><small>'+new Date(x.time).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'})+'</small></div><span class="'+(x.correct?'tag-good':'tag-bad')+'">'+(x.correct?'Betul':'Cuba lagi')+'</span></li>').join('')+'</ul>':'<div class="empty">Belum ada latihan disemak.</div>')+'<div class="actions">'+button('practice-now','Buat latihan')+'</div></section>'+sourceNote();
 }
 function render(){
+  if(!getStudent())return;
   $('#main').innerHTML=levelSelector()+(page==='home'?home():page==='chapters'?allChapters():page==='chapter'?chapter():page==='practice'?practice():page==='exams'?examView(formLevel,visual):progressPage());
   $('.curriculum').textContent=curriculumLabel();
   document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===(page==='chapter'?'chapters':page)));
 }
 function toast(msg){let old=$('.toast');if(old)old.remove();let t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.append(t);setTimeout(()=>t.remove(),3500);}
 function settings(){
- $('#modal-content').innerHTML='<div class="modal-head"><h2>Tetapan CheckMath</h2><button data-action="close-modal" aria-label="Tutup">×</button></div><div class="modal-body"><p><b>Versi kurikulum:</b> Tingkatan 1 KP2027 · Tingkatan 2–5 KSSM (sesi 2027)</p><p style="margin-top:10px"><b>Privasi:</b> kemajuan disimpan pada peranti. Gambar hanya berada dalam memori sehingga dibuang atau soalan ditukar. Pengecaman awan tidak aktif tanpa pelayan yang ditetapkan.</p><p style="margin-top:10px"><b>Pasang pada telefon:</b> pada pelayar yang menyokong, gunakan Tambah ke skrin utama atau Pasang aplikasi. Versi aplikasi natif memerlukan binaan Android/iOS.</p><p style="margin-top:10px"><b>Bank latihan:</b> '+templateCount+' jenis penjana soalan dengan parameter rawak, 10 soalan setiap set.</p><div class="actions">'+button('reset-progress','Padam kemajuan peranti','ghost danger')+'</div></div>';
+ $('#modal-content').innerHTML='<div class="modal-head"><h2>Tetapan CheckMath</h2><button data-action="close-modal" aria-label="Tutup">×</button></div><div class="modal-body"><p><b>Versi kurikulum:</b> Tingkatan 1 KP2027 · Tingkatan 2–5 KSSM (sesi 2027)</p><p style="margin-top:10px"><b>Privasi:</b> kemajuan disimpan pada peranti mengikut akaun Google. Gambar hanya berada dalam memori sehingga dibuang atau soalan ditukar. Pengecaman awan tidak aktif tanpa pelayan yang ditetapkan.</p><p style="margin-top:10px"><b>Pasang pada telefon:</b> pada pelayar yang menyokong, gunakan Tambah ke skrin utama atau Pasang aplikasi. Versi aplikasi natif memerlukan binaan Android/iOS.</p><p style="margin-top:10px"><b>Bank latihan:</b> '+templateCount+' jenis penjana soalan dengan parameter rawak, 10 soalan setiap set.</p><div class="actions">'+button('reset-progress','Padam kemajuan akaun pada peranti','ghost danger')+'</div></div>';
  $('#modal').showModal();
 }
 document.addEventListener('click',e=>{
+ if(!getStudent()||document.getElementById('learning-app').inert)return;
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='brand'){changePage('home');return;}
  if(b.id==='settings'){settings();return;}
@@ -124,17 +127,19 @@ document.addEventListener('click',e=>{
  case 'remove-photo':photo=null;photoStatus='';consent=false;render();break;
  case 'ocr':readPhoto();break;
  case 'close-modal':$('#modal').close();break;
- case 'reset-progress':if(confirm('Padam semua rekod latihan, ujian dan nota yang dibaca pada peranti ini?')){log=[];read=[];seen=new Set();save('progress',log);save('read',read);save('seen',[]);clearExamProgress();$('#modal').close();render();toast('Rekod telah dipadam.');}break;
+ case 'reset-progress':if(confirm('Padam semua rekod latihan, ujian dan nota akaun ini pada peranti ini?')){log=[];read=[];seen=new Set();save('progress',log);save('read',read);save('seen',[]);clearExamProgress();$('#modal').close();render();toast('Rekod telah dipadam.');}break;
  }
 });
 document.addEventListener('change',async e=>{
+ if(!getStudent()||document.getElementById('learning-app').inert)return;
  if(examChange(e.target,render))return;
  if(e.target.id==='chapter-select'){chapterId=Number(e.target.value);lessonCode=null;startSet();render();}
  if(e.target.id==='consent')consent=e.target.checked;
  if(e.target.id==='camera-input'||e.target.id==='gallery-input'){let file=e.target.files?.[0];if(file)await setPhoto(file);}
 });
-document.addEventListener('input',e=>{if(examInput(e.target))return;if(e.target.id==='work')work=e.target.value;if(e.target.id==='answer')answer=e.target.value;});
+document.addEventListener('input',e=>{if(!getStudent()||document.getElementById('learning-app').inert)return;if(examInput(e.target))return;if(e.target.id==='work')work=e.target.value;if(e.target.id==='answer')answer=e.target.value;});
 document.addEventListener('submit',e=>{
+ if(!getStudent()||document.getElementById('learning-app').inert)return;
  if(e.target.id!=='answer-form')return;e.preventDefault();if(result)return;
  if(!answer.trim()){toast('Masukkan jawapan akhir dahulu.');$('#answer')?.focus();return;}
  if(work.length>8000||answer.length>180){toast('Jalan kerja atau jawapan terlalu panjang.');return;}
@@ -142,8 +147,9 @@ document.addEventListener('submit',e=>{
  log.push({ch:chapterId,topic:question.topic,correct:result.correct,time:Date.now()});if(log.length>1200)log=log.slice(-1200);save('progress',log);render();setTimeout(()=>document.querySelector('.result-status')?.scrollIntoView({behavior:'smooth',block:'center'}),30);
 });
 async function setPhoto(file){
+ const uid=getStudent()?.uid;if(!uid)return;
  if(!file.type.startsWith('image/')||file.size>20*1024*1024){toast('Pilih fail gambar yang sah (maksimum 20 MB).');return;}
- try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});URL.revokeObjectURL(url);let scale=Math.min(1,1600/Math.max(img.width,img.height));const can=document.createElement('canvas');can.width=Math.max(1,Math.round(img.width*scale));can.height=Math.max(1,Math.round(img.height*scale));const ctx=can.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,can.width,can.height);ctx.drawImage(img,0,0,can.width,can.height);photo=can.toDataURL('image/jpeg',.84);photoStatus='';consent=false;render();}catch{toast('Gambar tidak dapat dibuka. Cuba JPEG atau PNG.');}
+ try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});URL.revokeObjectURL(url);let scale=Math.min(1,1600/Math.max(img.width,img.height));const can=document.createElement('canvas');can.width=Math.max(1,Math.round(img.width*scale));can.height=Math.max(1,Math.round(img.height*scale));const ctx=can.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,can.width,can.height);ctx.drawImage(img,0,0,can.width,can.height);if(getStudent()?.uid!==uid)return;photo=can.toDataURL('image/jpeg',.84);photoStatus='';consent=false;render();}catch{toast('Gambar tidak dapat dibuka. Cuba JPEG atau PNG.');}
 }
 async function readPhoto(){
  if(!photo||ocrBusy)return;if(endpoint&&!consent){toast('Tandakan persetujuan sebelum menghantar gambar.');return;}
@@ -153,11 +159,11 @@ async function readPhoto(){
  if(endpoint){let uri=new URL(endpoint,location.href);if(uri.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(uri.hostname))throw Error('Pelayan perlu menggunakan HTTPS.');const response=await fetch(uri,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:photo,consent:true})});if(!response.ok)throw Error('Pelayan tidak dapat membaca gambar.');const data=await response.json();text=String(data.transcription||'');}
  else if(window.Tesseract){let worker;try{let base=new URL('./ocr/',location.href).href;worker=await window.Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.js',langPath:base,workerBlobURL:false,cacheMethod:'none'});await worker.setParameters({tessedit_pageseg_mode:'6'});const rec=await worker.recognize(photo);text=rec.data.text||'';}finally{if(worker)await worker.terminate();}}
  else throw Error('Pengecaman automatik belum disambungkan.');
- if(photo!==original||question.id!==qid||page!=='practice')return;
+ if(!getStudent()||photo!==original||question.id!==qid||page!=='practice')return;
  if(!text.trim())throw Error('Tiada teks jelas dikesan. Cuba gambar lain atau taip jalan kerja.');
  work=text.slice(0,8000);let last=work.trim().split(/\n/).filter(Boolean).at(-1)||'';let candidate=last.includes('=')?last.split('=').at(-1).trim():last.trim();answer=(candidate.length<=90?candidate:'');photoStatus='Teks dikesan. Semak dan betulkan nombor atau simbol dan jawapan akhir sebelum menyemak.';
  }catch(err){if(photo===original&&question.id===qid)photoStatus=err.message||'Gambar tidak dapat diproses. Cuba kaedah manual.';}
  finally{if(photo===original&&question.id===qid){ocrBusy=false;render();}}
 }
 render();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+

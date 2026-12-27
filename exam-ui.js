@@ -1,12 +1,12 @@
+import {readStudentData,writeStudentData} from './student-store.js';
 import {examSets} from './exam-bank.js';
 import {matchAnswer} from './engine.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key='checkmath-exam-v1';
-let attempts={};
-try{attempts=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const key='exams';
+let attempts=readStudentData(key,{});
 let selected=null, paperId=null, screen='list', localForm=0, sectionIndex=0, printScheme=false;
 let interval;
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(attempts))}catch{}};
+const save=()=>writeStudentData(key,attempts);
 const button=(action,label,cls='primary',attrs='')=>'<button type="button" class="'+cls+'" data-exam="'+action+'" '+attrs+'>'+label+'</button>';
 const descriptions={
  1:['KP2027 · Fokus asas dan aplikasi','Operasi nombor, nisbah dan perkadaran, algebra, persamaan, sukatan, geometri dan pengendalian data.','Format latihan mengadaptasi UASA 2025; format rasmi KP2027 belum disahkan untuk sesi ini.'],
