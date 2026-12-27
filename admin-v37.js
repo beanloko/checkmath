@@ -1,0 +1,31 @@
+import {watchTeacher,signInTeacher,signOutTeacher,getAdminProfile,watchAdmin,listTeachers,reviewTeacher,adminQuestions,adminWithdraw,firebaseMessage} from './firebase-v37.js';
+import {mayAdmin,STATUSES,STATUS_LABELS} from './teacher-access-v37.js';
+const $=id=>document.getElementById(id), status=msg=>$('admin-status').textContent=msg;
+let user=null,allowed=false,epoch=0,stop=null,teachers=[],questions=[],tc=null,qc=null,teacherVersion=0,questionVersion=0;
+function el(tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function button(label,cb,cls='secondary'){const b=el('button',label,cls);b.type='button';b.onclick=cb;return b}
+function clear(){++teacherVersion;++questionVersion;teachers=[];questions=[];tc=qc=null;for(const id of ['admin-teachers','admin-questions','admin-metrics'])$(id).replaceChildren();$('admin-more').hidden=$('admin-question-more').hidden=true}
+function gate(profile){const was=allowed;allowed=mayAdmin(profile);$('admin-dashboard').hidden=!allowed;$('admin-denied').hidden=!user||allowed;$('admin-uid').textContent=user?.uid||'';if(!allowed){clear();return}status('Akses pentadbir disahkan.');if(!was){loadTeachers();loadQuestions()}}
+async function check(){if(!user)return;const g=epoch;try{const p=await getAdminProfile();if(g===epoch){gate(p);if(!allowed)status('Akaun belum diberikan akses pentadbir.')}}catch(e){if(g===epoch){gate(null);status(firebaseMessage(e))}}}
+function renderTeachers(){
+ if(!allowed)return;
+ const root=$('admin-teachers'),metrics=$('admin-metrics'),filter=$('admin-filter').value,query=$('admin-search').value.toLowerCase().trim();root.replaceChildren();metrics.replaceChildren();
+ for(const s of STATUSES){let m=el('div','','portal-metric');m.append(el('strong',String(teachers.filter(r=>r.data.status===s).length)),el('span',STATUS_LABELS[s]));metrics.append(m)}
+ for(const {id,data:d} of teachers){if(filter!=='all'&&d.status!==filter)continue;if(![d.name,d.school,d.email].join(' ').toLowerCase().includes(query))continue;
+ const card=el('article','','portal-item'),row=el('div','','portal-row');row.append(el('h3',d.name||'Guru'),el('span',STATUS_LABELS[d.status]||'Tidak sah','portal-badge '+d.status));card.append(row,el('p',d.school+' · '+d.subject),el('p',d.email,'portal-muted'));
+ if(d.reviewNote)card.append(el('p','Catatan: '+d.reviewNote,'portal-muted'));
+ const note=el('input');note.maxLength=250;note.placeholder='Catatan keputusan (pilihan)';note.setAttribute('aria-label','Catatan keputusan untuk '+(d.name||'guru'));
+ const wrap=el('div','','portal-review-note');wrap.append(note);card.append(wrap);const actions=el('div','','actions');
+ for(const [s,label] of [['approved',d.status==='pending'?'Luluskan':'Aktifkan semula'],['rejected','Tolak'],['suspended','Gantung']]){
+ if(d.status===s||s==='suspended'&&d.status!=='approved')continue;
+ actions.append(button(label,async()=>{if(!allowed||!confirm(label+' akaun '+d.name+'?'))return;const g=epoch;actions.querySelectorAll('button').forEach(b=>b.disabled=true);try{await reviewTeacher(id,s,note.value);if(g===epoch&&allowed){status('Keputusan disimpan.');await loadTeachers()}}catch(e){if(g===epoch)status(firebaseMessage(e))}finally{actions.querySelectorAll('button').forEach(b=>b.disabled=false)}},s==='approved'?'primary':'ghost danger'));
+ }card.append(actions);root.append(card)}
+ if(!root.children.length)root.append(el('p','Tiada permohonan sepadan.','portal-empty'));
+}
+async function loadTeachers(more=false){if(!allowed)return;const v=++teacherVersion;try{const r=await listTeachers(more?tc:null);if(v!==teacherVersion||!allowed)return;teachers=more?[...teachers,...r.rows]:r.rows;tc=r.cursor;$('admin-more').hidden=!r.more;renderTeachers()}catch(e){if(v===teacherVersion)status(firebaseMessage(e))}}
+function renderQuestions(){const root=$('admin-questions');root.replaceChildren();for(const {id,data:d} of questions){const c=el('article','','portal-item');c.append(el('h3',d.prompt),el('p','Topik '+d.code+' · '+d.difficulty,'portal-muted'),el('p','Jawapan: '+d.answer),el('p','Penyumbang: '+(teachers.find(t=>t.id===d.ownerId)?.data.name||'UID '+d.ownerId),'portal-muted'));const form=+$('admin-grade').value;c.append(button('Tarik balik soalan',async()=>{if(!allowed||!confirm('Tarik balik soalan ini daripada bank?'))return;try{await adminWithdraw(form,id);status('Soalan ditarik balik.');await loadQuestions()}catch(e){status(firebaseMessage(e))}},'ghost danger'));root.append(c)}if(!root.children.length)root.append(el('p','Tiada soalan sumbangan.','portal-empty'))}
+async function loadQuestions(more=false){if(!allowed)return;const v=++questionVersion,form=+$('admin-grade').value;if(!more){questions=[];$('admin-questions').textContent='Memuatkan…';$('admin-question-more').hidden=true}try{const r=await adminQuestions(form,more?qc:null);if(v!==questionVersion||!allowed)return;questions=more?[...questions,...r.rows]:r.rows;qc=r.cursor;$('admin-question-more').hidden=!r.more;renderQuestions()}catch(e){if(v===questionVersion)status(firebaseMessage(e))}}
+$('admin-filter').onchange=renderTeachers;$('admin-search').oninput=renderTeachers;$('admin-reload').onclick=()=>loadTeachers();$('admin-more').onclick=()=>loadTeachers(true);$('admin-grade').onchange=()=>loadQuestions();$('admin-question-reload').onclick=()=>loadQuestions();$('admin-question-more').onclick=()=>loadQuestions(true);$('admin-check').onclick=check;
+$('admin-signin').onclick=async()=>{try{$('admin-signin').disabled=true;await signInTeacher()}catch(e){status(firebaseMessage(e))}finally{$('admin-signin').disabled=false}};
+$('admin-logout').onclick=async()=>{try{await signOutTeacher()}catch(e){status(firebaseMessage(e))}};
+watchTeacher(async u=>{const g=++epoch;stop?.();stop=null;user=u;gate(null);$('admin-denied').hidden=true;$('admin-login').hidden=!!u;$('admin-logout').hidden=!u;$('admin-signin').disabled=false;if(!u){status('');return}status('Menyemak akses…');await check();if(g!==epoch)return;try{const unsub=await watchAdmin(u.uid,p=>{if(g===epoch)gate(p)},err=>{if(g===epoch){gate(null);status(firebaseMessage(err))}});if(g===epoch)stop=unsub;else unsub()}catch(e){if(g===epoch){gate(null);status(firebaseMessage(e))}}}).catch(e=>{status(firebaseMessage(e));$('admin-signin').disabled=false});

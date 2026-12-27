@@ -1,0 +1,12 @@
+# CheckMath v3.7 — Pengaktifan Firebase
+Kod web tidak memberikan akses pentadbir dengan sendirinya. Pemilik projek checkmath-d05a0 perlu melaksanakan langkah ini dalam Firebase Console.
+
+1. Authentication > Sign-in method: aktifkan Google. Di Settings > Authorized domains tambah `beanloko.github.io` dan `mathmate-t1-beanloko.glisteningmackerel32.chatgpt.site`.
+2. Firestore Database: cipta pangkalan data jika belum wujud (production mode). Di Rules, terbitkan kandungan `firestore-v37.rules`. Jika ada aplikasi lain dalam projek, gabungkan peraturan tanpa mengekalkan sebarang allow luas yang meliputi laluan CheckMath; peraturan bertindih boleh membenarkan akses walaupun peraturan ini menolak. Padam peraturan versi lama bagi bank v1. Jangan gunakan test mode.
+3. Buka https://beanloko.github.io/checkmath/admin.html dan log masuk menggunakan Google. Salin UID akaun sendiri yang dipaparkan (atau semak Authentication > Users).
+4. Dalam Firestore > Data, buat koleksi `checkmathAdmins`. Cipta dokumen dengan Document ID = UID akaun pentadbir tepat. Tambah satu medan `active`, jenis boolean, nilai true. Jangan gunakan e-mel sebagai ID atau nilai string "true". Hanya pemilik yang mempunyai akses IAM Firebase boleh menyediakan pentadbir. Untuk membatalkan akses tukar active kepada false.
+5. Muat semula portal pentadbir. Guru membuka teacher.html, log masuk Google dan menghantar permohonan. Semak identiti profesional guru melalui saluran rasmi sekolah sebelum meluluskan. Semakan manual bukan pengesahan kerajaan automatik.
+6. Uji dengan akaun berasingan: guru pending tidak dapat menerbitkan, approved dapat menerbitkan, suspended tidak dapat menerbitkan, bukan pentadbir tidak boleh membaca senarai guru atau mengubah status, dan admin dapat menarik balik soalan. Jangan masukkan maklumat murid dalam soalan.
+7. Bank baharu v2 tidak menggunakan rekod sumbangan v1 yang belum disahkan. Rekod v1 tidak dipadam; semak manual sebelum menerbitkan semula. Soalan latihan binaan asal dan data kemajuan setempat dikekalkan. Ujian yang telah dimulakan mungkin mengandungi salinan lama. Soalan guru yang sudah diterbitkan kekal apabila akaun digantung sehingga ditarik balik oleh admin.
+
+Jangan letak kata laluan, kunci akaun perkhidmatan atau token pentadbir dalam GitHub atau JavaScript. Data permohonan hanya tersedia kepada guru sendiri dan pentadbir. Google Login sahaja bukan bukti seseorang bekerja sebagai guru.
