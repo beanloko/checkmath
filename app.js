@@ -88,7 +88,7 @@ function render(){
 }
 function toast(msg){let old=$('.toast');if(old)old.remove();let t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.append(t);setTimeout(()=>t.remove(),3500);}
 function settings(){
- $('#modal-content').innerHTML='<div class="modal-head"><h2>Tetapan CheckMath</h2><button data-action="close-modal" aria-label="Tutup">×</button></div><div class="modal-body"><p><b>Versi kurikulum:</b> Tingkatan 1 KP2027 · Tingkatan 2–5 KSSM (sesi 2027)</p><p style="margin-top:10px"><b>Privasi:</b> kemajuan disimpan pada peranti mengikut akaun Google. Gambar hanya berada dalam memori sehingga dibuang atau soalan ditukar. Pengecaman awan tidak aktif tanpa pelayan yang ditetapkan.</p><p style="margin-top:10px"><b>Pasang pada telefon:</b> pada pelayar yang menyokong, gunakan Tambah ke skrin utama atau Pasang aplikasi. Versi aplikasi natif memerlukan binaan Android/iOS.</p><p style="margin-top:10px"><b>Bank latihan:</b> '+templateCount+' jenis penjana soalan dengan parameter rawak, 10 soalan setiap set.</p><div class="actions">'+button('reset-progress','Padam kemajuan akaun pada peranti','ghost danger')+'</div></div>';
+ $('#modal-content').innerHTML='<div class="modal-head"><h2>Tetapan CheckMath</h2><button data-action="close-modal" aria-label="Tutup">×</button></div><div class="modal-body"><p><b>Versi kurikulum:</b> Tingkatan 1 KP2027 · Tingkatan 2–5 KSSM (sesi 2027)</p><p style="margin-top:10px"><b>Privasi:</b> kemajuan disimpan pada peranti mengikut profil pelajar. Gambar hanya berada dalam memori sehingga dibuang atau soalan ditukar. Pengecaman awan tidak aktif tanpa pelayan yang ditetapkan.</p><p style="margin-top:10px"><b>Pasang pada telefon:</b> pada pelayar yang menyokong, gunakan Tambah ke skrin utama atau Pasang aplikasi. Versi aplikasi natif memerlukan binaan Android/iOS.</p><p style="margin-top:10px"><b>Bank latihan:</b> '+templateCount+' jenis penjana soalan dengan parameter rawak, 10 soalan setiap set.</p><div class="actions">'+button('reset-progress','Padam kemajuan profil pada peranti','ghost danger')+'</div></div>';
  $('#modal').showModal();
 }
 document.addEventListener('click',e=>{
@@ -127,7 +127,7 @@ document.addEventListener('click',e=>{
  case 'remove-photo':photo=null;photoStatus='';consent=false;render();break;
  case 'ocr':readPhoto();break;
  case 'close-modal':$('#modal').close();break;
- case 'reset-progress':if(confirm('Padam semua rekod latihan, ujian dan nota akaun ini pada peranti ini?')){log=[];read=[];seen=new Set();save('progress',log);save('read',read);save('seen',[]);clearExamProgress();$('#modal').close();render();toast('Rekod telah dipadam.');}break;
+ case 'reset-progress':if(confirm('Padam semua rekod latihan, ujian dan nota profil ini pada peranti ini?')){log=[];read=[];seen=new Set();save('progress',log);save('read',read);save('seen',[]);clearExamProgress();$('#modal').close();render();toast('Rekod telah dipadam.');}break;
  }
 });
 document.addEventListener('change',async e=>{

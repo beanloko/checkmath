@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<section id="auth-gate" class="auth-gate" aria-label="Log masuk CheckMath">
+<section id="auth-gate" class="auth-gate" aria-label="Profil pelajar CheckMath">
   <div class="auth-intro">
     <div class="auth-brand"><span class="brand-icon">c<span>+</span></span><b>CheckMath</b></div>
     <h1>Belajar. Faham. Praktis.</h1>
@@ -20,31 +20,23 @@
     <div class="auth-levels" aria-label="Tingkatan tersedia"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
   </div>
   <div class="auth-card">
-    <div id="signin-panel">
-      <h2>Selamat datang!</h2>
-      <p>Log masuk atau daftar menggunakan akaun Google.</p>
-      <button id="google-sign-in" type="button" class="google-sign-in" disabled><span class="google-letter" aria-hidden="true">G</span> Log masuk dengan Google</button>
-      <button id="retry-logout" type="button" class="ghost full" hidden>Log keluar</button>
-      <p class="auth-note">CheckMath tidak meminta kata laluan Google anda.</p>
-    </div>
-    <div id="profile-panel" hidden>
-      <h2 id="profile-title">Lengkapkan profil anda</h2>
-      <p>Maklumat ini menentukan silibus permulaan anda.</p>
+    <div id="profile-panel">
+      <h2 id="profile-title">Selamat datang ke CheckMath!</h2>
+      <p>Masukkan nama dan tingkatan sebelum mula belajar.</p>
       <form id="student-profile-form">
         <div class="input-group"><label for="student-name">Nama pelajar (nama panggilan dibenarkan)</label><input id="student-name" type="text" maxlength="60" required autocomplete="nickname" placeholder="Contoh: Amir"></div>
         <div class="input-group"><label for="student-form">Tingkatan</label><select id="student-form" required><option value="" disabled selected>Pilih tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select></div>
         <button type="submit" id="profile-save" class="primary full">Mula belajar</button>
       </form>
       <button id="profile-cancel" type="button" class="ghost full" hidden>Batal</button>
-      <button id="profile-logout" type="button" class="text-button full">Log keluar</button>
     </div>
-    <div id="auth-status" class="auth-status" role="status" aria-live="polite">Menyemak sesi…</div>
-    <p class="auth-note">Nama panggilan, tingkatan dan kemajuan disimpan pada pelayar ini mengikut akaun. Jangan gunakan nama penuh jika tidak perlu.</p>
+    <div id="auth-status" class="auth-status" role="status" aria-live="polite"></div>
+    <p class="auth-note">Nama panggilan dan kemajuan disimpan pada pelayar ini sahaja. Tiada akaun diperlukan. Pilih nama panggilan yang unik jika berkongsi peranti.</p>
   </div>
 </section>
-<noscript>JavaScript diperlukan untuk log masuk dan belajar menggunakan CheckMath.</noscript>
+<noscript>JavaScript diperlukan untuk menggunakan CheckMath.</noscript>
 <div id="learning-app" hidden inert>
-<header class="topbar"><button class="brand" id="brand" aria-label="Ke halaman utama"><span class="brand-icon">c<span>+</span></span><span><b>Check<span class="brand-t1">Math</span></b><small>MATEMATIK TINGKATAN 1–5</small></span></button><div class="header-right"><button type="button" id="edit-profile" class="profile-button" aria-label="Kemas kini profil"><span id="profile-label">Profil</span></button><button type="button" id="app-logout" class="logout-button">Log keluar</button><span class="curriculum">KP2027</span><button class="icon-button" id="settings" title="Tetapan" aria-label="Tetapan">⚙</button></div></header>
+<header class="topbar"><button class="brand" id="brand" aria-label="Ke halaman utama"><span class="brand-icon">c<span>+</span></span><span><b>Check<span class="brand-t1">Math</span></b><small>MATEMATIK TINGKATAN 1–5</small></span></button><div class="header-right"><button type="button" id="edit-profile" class="profile-button" aria-label="Kemas kini profil"><span id="profile-label">Profil</span></button><button type="button" id="app-logout" class="logout-button">Tukar pelajar</button><span class="curriculum">KP2027</span><button class="icon-button" id="settings" title="Tetapan" aria-label="Tetapan">⚙</button></div></header>
 <div class="layout">
 <aside class="sidebar">
 <div class="side-label">PEMBELAJARAN</div>
@@ -62,6 +54,6 @@
 </div>
 <script src="./config.js"></script>
 <script src="./ocr/tesseract.min.js"></script>
-<script type="module" src="./auth.js"></script>
+<script type="module" src="./profile.js"></script>
 </body>
 </html>
