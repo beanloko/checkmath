@@ -35,6 +35,18 @@ service cloud.firestore {
         && (d.diagram == 'none' || (d.diagramA > 0 && d.diagramB > 0))
         && d.ownerId == request.auth.uid && d.createdAt == request.time;
     }
+    // Kaunter agregat; tiada nama, e-mel, ID pelajar atau rekod lawatan individu.
+    match /checkmathStats/visitors {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['total'])
+        && request.resource.data.total is int && request.resource.data.total == 1;
+      allow update: if request.resource.data.keys().hasOnly(['total'])
+        && resource.data.total is int && resource.data.total >= 0
+        && request.resource.data.total is int
+        && request.resource.data.total == resource.data.total + 1
+        && request.resource.data.total <= 9007199254740991;
+    }
     match /checkmathBanks/v1/forms/{form}/questions/{id} {
       allow get: if form in ['1','2','3','4','5'];
       allow list: if form in ['1','2','3','4','5'] && request.query.limit <= 250;
