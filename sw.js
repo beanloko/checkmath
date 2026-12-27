@@ -1,4 +1,4 @@
-const CACHE='mathmate-kp2027-v8-login';
+const CACHE='mathmate-kp2027-v9-google';
 const ASSETS=['./','./index.html','./style.css','./auth.js','./student-store.js','./app.js','./exam-ui.js','./exam-bank.js','./engine.js','./curriculum.js','./curriculum-upper.js','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ocr/tesseract.min.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.js','./ocr/tesseract-core-lstm.wasm','./ocr/eng.traineddata.gz'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mathmate-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
