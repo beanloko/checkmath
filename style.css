@@ -117,3 +117,10 @@ textarea,input[type=text],select{border-color:#b8cbe5}
 @media(max-width:1050px){.exam-set-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.exam-home-link{flex-direction:column;align-items:flex-start;gap:10px}.exam-home-link .primary{width:100%}.exam-hero-count{padding:4px;display:none}.exam-set-grid{grid-template-columns:1fr}.exam-running{grid-template-columns:1fr 1fr;gap:12px}.exam-running>.primary{grid-column:1/-1}.exam-choices{grid-template-columns:1fr}.exam-tabs{top:var(--top)}.bottom-nav .nav{font-size:10px}.exam-question{padding:16px}.exam-prompt{font-size:16px}.exam-hero h2{font-size:1.5rem}}
 @media print{body{background:white!important;color:#111!important}.topbar,.sidebar,.bottom-nav,.level-switch,.exam-print-controls{display:none!important}.layout{display:block}main{padding:0;max-width:none}.exam-print-doc{font-family:system-ui,sans-serif}.exam-print-doc .card{border:0;box-shadow:none;border-radius:0;padding:8px 0;margin:10px 0}.exam-print-doc .exam-question{break-inside:avoid}.exam-print-doc .exam-prompt{font-size:12pt}.exam-print-doc .exam-feedback{color:#111;background:#eee}.exam-print-doc .exam-visual{break-inside:avoid}.exam-print-doc .exam-context{background:#f3f3f3}.exam-print-doc .exam-question-head b{color:#111}}
+
+/* Tip pembelajaran pada halaman utama */
+.learning-notice{display:flex;align-items:flex-start;gap:14px;margin:16px 0 0;padding:18px 20px;border-radius:16px;border:1px solid #bce6d7;background:linear-gradient(120deg,#e8f9f1,#f0faf7);color:#194e42}
+.learning-notice-icon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#cdf1e1;color:#14654f;font-size:23px;font-weight:800}
+.learning-notice h2{font-size:16px;line-height:1.4;margin:0 0 4px;color:#194e42}
+.learning-notice p{font-size:14px;line-height:1.6;margin:0;color:#285b4d}
+@media(max-width:760px){.learning-notice{padding:15px;gap:11px}.learning-notice-icon{width:36px;height:36px;font-size:20px}}
