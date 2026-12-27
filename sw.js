@@ -1,4 +1,4 @@
-const CACHE='mathmate-kp2027-v18-logo';
+const CACHE='mathmate-kp2027-v19-beanloko-edu';
 const ASSETS=['./','./index.html','./style.css','./teacher.html','./teacher-v36.js','./firebase-v36.js','./visitor-counter-v36.js','./contribution-v36.js','./profile-v36.js','./student-store-v36.js','./app-v36.js','./exam-ui-v36.js','./exam-bank.js','./engine.js','./curriculum.js','./curriculum-upper.js','./config-v33.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./favicon-32.png','./checkmath-logo.webp','./checkmath-mark.webp','./ocr/tesseract.min.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.js','./ocr/tesseract-core-lstm.wasm','./ocr/eng.traineddata.gz'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mathmate-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

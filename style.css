@@ -153,3 +153,6 @@ textarea,input[type=text],select{border-color:#b8cbe5}
 
 /* Identiti logo rasmi CheckMath */
 .checkmath-mark{display:block;width:44px;height:44px;object-fit:contain;flex:none}.auth-brand{margin-bottom:20px}.checkmath-lockup{display:block;width:156px;height:auto;max-width:100%;padding:7px;background:white;border-radius:18px;box-shadow:0 4px 15px #12256625}.teacher-brand{display:flex;gap:10px;align-items:center}.teacher-brand .checkmath-mark{background:#fff;border-radius:12px;padding:2px}@media(max-width:760px){.brand{gap:5px}.brand .checkmath-mark{width:32px;height:32px}.checkmath-lockup{width:112px;padding:5px;border-radius:14px}.auth-brand{margin-bottom:12px}}
+
+/* Kredit pembangun CheckMath */
+.site-credit{display:block;text-align:center;padding:17px 12px;background:#fff;color:#526580;border-top:1px solid var(--border);font-size:13px;line-height:1.5}.site-credit strong{color:var(--purple);font-weight:800}.auth-gate{min-height:calc(100vh - 94px)}@media(max-width:760px){.auth-gate{min-height:calc(100svh - 94px)}#learning-app:not([hidden])+.site-credit{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}}@media print{.site-credit{display:none!important}}
