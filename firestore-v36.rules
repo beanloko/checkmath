@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // No private student data is stored in this collection.
+    function googleTeacher() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+    function textOK(s,max) {
+      return s is string && s.size() > 0 && s.size() <= max
+        && !s.matches('(?is).*(https?:|www[.]|@|<[/!a-zA-Z]|porn|lucah|bunuh diri|dadah|judi|whatsapp|telegram).*');
+    }
+    function validChapter(d,form) {
+      return d.chapterId is int &&
+        ((form == '1' && d.form == 1 && d.chapterId >= 1 && d.chapterId <= 8)
+        || (form == '2' && d.form == 2 && d.chapterId >= 201 && d.chapterId <= 213)
+        || (form == '3' && d.form == 3 && d.chapterId >= 301 && d.chapterId <= 309)
+        || (form == '4' && d.form == 4 && d.chapterId >= 401 && d.chapterId <= 410)
+        || (form == '5' && d.form == 5 && d.chapterId >= 501 && d.chapterId <= 508));
+    }
+    function validQuestion(d,form) {
+      return d.keys().hasAll(['form','chapterId','code','difficulty','kind','prompt','answer','hint','solution','options','diagram','diagramA','diagramB','ownerId','createdAt'])
+        && d.keys().hasOnly(['form','chapterId','code','difficulty','kind','prompt','answer','hint','solution','options','diagram','diagramA','diagramB','ownerId','createdAt'])
+        && validChapter(d,form)
+        && d.code is string && d.code.matches('[0-9]{1,2}[.][0-9]{1,2}')
+        && d.difficulty in ['easy','medium','hard']
+        && d.kind in ['number','algebra','ratio','set','tuple','standard','inequality','text']
+        && textOK(d.prompt,500) && textOK(d.answer,120) && textOK(d.hint,180) && textOK(d.solution,1200)
+        && d.options is list
+        && (d.options.size() == 0 || (d.options.size() == 4 && textOK(d.options[0],120) && textOK(d.options[1],120) && textOK(d.options[2],120) && textOK(d.options[3],120)))
+        && d.diagram in ['none','rectangle','rightTriangle']
+        && d.diagramA is number && d.diagramB is number
+        && d.diagramA >= 0 && d.diagramA <= 10000 && d.diagramB >= 0 && d.diagramB <= 10000
+        && (d.diagram == 'none' || (d.diagramA > 0 && d.diagramB > 0))
+        && d.ownerId == request.auth.uid && d.createdAt == request.time;
+    }
+    match /checkmathBanks/v1/forms/{form}/questions/{id} {
+      allow get: if form in ['1','2','3','4','5'];
+      allow list: if form in ['1','2','3','4','5'] && request.query.limit <= 250;
+      allow create: if googleTeacher() && validQuestion(request.resource.data,form);
+      allow delete: if googleTeacher() && resource.data.ownerId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}

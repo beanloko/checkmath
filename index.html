@@ -31,12 +31,12 @@
       <button id="profile-cancel" type="button" class="ghost full" hidden>Batal</button>
     </div>
     <div id="auth-status" class="auth-status" role="status" aria-live="polite"></div>
-    <p class="auth-note">Profil dan kemajuan diingati pada pelayar ini. Tiada akaun diperlukan. Gunakan Tukar pelajar jika berkongsi peranti, dan pilih nama panggilan yang unik.</p>
+    <p style="margin:12px 0"><a class="secondary" style="display:inline-block;text-decoration:none" href="./teacher.html">Portal guru · Sumbang soalan</a></p><p class="auth-note">Profil dan kemajuan diingati pada pelayar ini. Tiada akaun diperlukan. Gunakan Tukar pelajar jika berkongsi peranti, dan pilih nama panggilan yang unik.</p>
   </div>
 </section>
 <noscript>JavaScript diperlukan untuk menggunakan CheckMath.</noscript>
 <div id="learning-app" hidden inert>
-<header class="topbar"><button class="brand" id="brand" aria-label="Ke halaman utama"><span class="brand-icon">c<span>+</span></span><span><b>Check<span class="brand-t1">Math</span></b><small>MATEMATIK TINGKATAN 1–5</small></span></button><div class="header-right"><button type="button" id="edit-profile" class="profile-button" aria-label="Kemas kini profil"><span id="profile-label">Profil</span></button><button type="button" id="app-logout" class="logout-button">Tukar pelajar</button><span class="curriculum">KP2027</span><button class="icon-button" id="settings" title="Tetapan" aria-label="Tetapan">⚙</button></div></header>
+<header class="topbar"><button class="brand" id="brand" aria-label="Ke halaman utama"><span class="brand-icon">c<span>+</span></span><span><b>Check<span class="brand-t1">Math</span></b><small>MATEMATIK TINGKATAN 1–5</small></span></button><div class="header-right"><a href="./teacher.html" class="profile-button" style="text-decoration:none" aria-label="Portal guru">Guru</a><button type="button" id="edit-profile" class="profile-button" aria-label="Kemas kini profil"><span id="profile-label">Profil</span></button><button type="button" id="app-logout" class="logout-button">Tukar pelajar</button><span class="curriculum">KP2027</span><button class="icon-button" id="settings" title="Tetapan" aria-label="Tetapan">⚙</button></div></header>
 <div class="layout">
 <aside class="sidebar">
 <div class="side-label">PEMBELAJARAN</div>
@@ -45,7 +45,7 @@
 <button class="nav" data-page="practice"><span>✎</span> Latihan</button>
 <button class="nav" data-page="exams"><span>▧</span> Kertas ujian</button>
 <button class="nav" data-page="progress"><span>▥</span> Kemajuan</button>
-<div class="side-bottom"><span class="side-math">√</span><b>Belajar ikut rentak sendiri</b><p>Satu langkah kecil setiap hari.</p><span class="side-badge">KP2027 / KSSM</span></div>
+<a class="nav" style="display:block;text-decoration:none" href="./teacher.html"><span>＋</span> Portal guru</a><div class="side-bottom"><span class="side-math">√</span><b>Belajar ikut rentak sendiri</b><p>Satu langkah kecil setiap hari.</p><span class="side-badge">KP2027 / KSSM</span></div>
 </aside>
 <main id="main" aria-live="polite"></main>
 </div>
@@ -54,6 +54,6 @@
 </div>
 <script src="./config-v33.js"></script>
 <script src="./ocr/tesseract.min.js"></script>
-<script type="module" src="./profile-v35.js"></script>
+<script type="module" src="./profile-v36.js"></script>
 </body>
 </html>
