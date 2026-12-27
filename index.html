@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3950cc">
+<meta name="description" content="Belajar Matematik Tingkatan 1 hingga 5 dengan nota ringkas, langkah interaktif dan set 10 soalan rawak.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CheckMath — Matematik jadi mudah</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar"><button class="brand" id="brand" aria-label="Ke halaman utama"><span class="brand-icon">c<span>+</span></span><span><b>Check<span class="brand-t1">Math</span></b><small>MATEMATIK TINGKATAN 1–5</small></span></button><div class="header-right"><span class="curriculum">KP2027</span><button class="icon-button" id="settings" title="Tetapan" aria-label="Tetapan">⚙</button></div></header>
+<div class="layout">
+<aside class="sidebar">
+<div class="side-label">PEMBELAJARAN</div>
+<button class="nav active" data-page="home"><span>⌂</span> Utama</button>
+<button class="nav" data-page="chapters"><span>▤</span> Semua tajuk</button>
+<button class="nav" data-page="practice"><span>✎</span> Latihan</button>
+<button class="nav" data-page="exams"><span>▧</span> Kertas ujian</button>
+<button class="nav" data-page="progress"><span>▥</span> Kemajuan</button>
+<div class="side-bottom"><span class="side-math">√</span><b>Belajar ikut rentak sendiri</b><p>Satu langkah kecil setiap hari.</p><span class="side-badge">KP2027 / KSSM</span></div>
+</aside>
+<main id="main" aria-live="polite"></main>
+</div>
+<nav class="bottom-nav" aria-label="Navigasi utama"><button class="nav active" data-page="home"><span>⌂</span>Utama</button><button class="nav" data-page="chapters"><span>▤</span>Tajuk</button><button class="nav" data-page="practice"><span>✎</span>Latihan</button><button class="nav" data-page="exams"><span>▧</span>Ujian</button><button class="nav" data-page="progress"><span>▥</span>Kemajuan</button></nav>
+<dialog id="modal"><div id="modal-content"></div></dialog>
+<script src="./config.js"></script>
+<script src="./ocr/tesseract.min.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
