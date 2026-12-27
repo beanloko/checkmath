@@ -26,7 +26,7 @@
       <form id="student-profile-form">
         <div class="input-group"><label for="student-name">Nama pelajar (nama panggilan dibenarkan)</label><input id="student-name" type="text" maxlength="60" required autocomplete="nickname" placeholder="Contoh: Amir"></div>
         <div class="input-group"><label for="student-form">Tingkatan</label><select id="student-form" required><option value="" disabled selected>Pilih tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select></div>
-        <button type="submit" id="profile-save" class="primary full">Mula belajar</button>
+        <button type="submit" id="profile-save" class="primary full" disabled>Mula belajar</button>
       </form>
       <button id="profile-cancel" type="button" class="ghost full" hidden>Batal</button>
     </div>
@@ -52,8 +52,8 @@
 <nav class="bottom-nav" aria-label="Navigasi utama"><button class="nav active" data-page="home"><span>⌂</span>Utama</button><button class="nav" data-page="chapters"><span>▤</span>Tajuk</button><button class="nav" data-page="practice"><span>✎</span>Latihan</button><button class="nav" data-page="exams"><span>▧</span>Ujian</button><button class="nav" data-page="progress"><span>▥</span>Kemajuan</button></nav>
 <dialog id="modal"><div id="modal-content"></div></dialog>
 </div>
-<script src="./config.js"></script>
+<script src="./config-v33.js"></script>
 <script src="./ocr/tesseract.min.js"></script>
-<script type="module" src="./profile.js"></script>
+<script type="module" src="./profile-v33.js"></script>
 </body>
 </html>
