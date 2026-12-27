@@ -83,7 +83,13 @@ function loginMessage(error) {
     case 'auth/unauthorized-domain': return 'Domain ini belum diluluskan oleh pentadbir. Hubungi pentadbir CheckMath.';
     case 'auth/operation-not-allowed': return 'Log masuk Google belum diaktifkan oleh pentadbir.';
     case 'auth/network-request-failed': return 'Sambungan internet diperlukan. Cuba sekali lagi.';
-    default: return 'Google Sign-In tidak berjaya. Cuba semula atau hubungi pentadbir.';
+    case 'auth/configuration-not-found': return 'Konfigurasi Firebase Authentication belum tersedia (auth/configuration-not-found). Hubungi pentadbir CheckMath.';
+    case 'auth/invalid-api-key': return 'Konfigurasi web Firebase tidak sah (auth/invalid-api-key). Hubungi pentadbir CheckMath.';
+    case 'auth/app-not-authorized': return 'Aplikasi atau domain belum diluluskan (auth/app-not-authorized). Hubungi pentadbir CheckMath.';
+    default: {
+      const code=typeof error?.code==='string' && /^auth\/[a-z0-9-]{1,80}$/.test(error.code) ? ' ('+error.code+')' : '';
+      return 'Google Sign-In tidak berjaya'+code+'. Cuba semula atau hubungi pentadbir.';
+    }
   }
 }
 signInButton.addEventListener('click', async () => {
